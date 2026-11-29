@@ -1552,6 +1552,7 @@ Also a menu,
 #+begin_src elisp
   (use-package whisper
     :ensure nil ; guix for now.
+    :custom (whisper-return-cursor 'end)
     :init (defface ECFPAW/whisper-transcribed-face
   	  '((t (:box
   		(:line-width (2 . 2) :color "white smoke" :style released-button)
@@ -1559,9 +1560,9 @@ Also a menu,
   		:weight bold)))
   	  "Face for displaying transcribed text.")
     :bind ("C-c d" . whisper-run)
-    :hook (whisper-after-insert .
-  			      (lambda ()
-  				(overlay-put (make-overlay whisper--marker (point)) 'face 'ECFPAW/whisper-transcribed-face))))
+    :hook (whisper-after-insert . (lambda ()
+  				  (overlay-put (make-overlay whisper--marker (point))
+  					       'face 'ECFPAW/whisper-transcribed-face))))
 #+end_src
 * ERC
 I use ERC, for IRC.
