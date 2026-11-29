@@ -1560,7 +1560,11 @@ Also a menu,
   		:weight bold)))
   	  "Face for displaying transcribed text.")
     :bind ("C-c d" . whisper-run)
+    :hook (whisper-before-transcription-hook .
+  					   (lambda () (save-excursion
+  						   (insert "🎤:")))) ; TODO use overlays
     :hook (whisper-after-insert . (lambda ()
+  				  (delete-char 2)
   				  (overlay-put (make-overlay whisper--marker (point))
   					       'face 'ECFPAW/whisper-transcribed-face))))
 #+end_src
