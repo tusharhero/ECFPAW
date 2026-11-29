@@ -185,44 +185,13 @@ keybindings again and again. Pretty cool.
   (keymap-global-set "C-c c" 'org-capture)
 #+end_src
 * GRAPHICS
-** Nerd Icons
-This uses nerd icons for various things inside Emacs. Since I already
-use ~Iosevka nerd font~ for this configuration it makes sense to use this.
-
-This also has the advantage of working flawlessly in the terminal!
-
-Although it shouldn't be needed, if you see that the icons do not
-display, it you might have to install these icons using =M-x
-nerd-icons-install-fonts yes RET=.
-
-I used to use =all-the-icons= before this, but that was inferior to nerd
-icons because it behaved weirdly inside the terminal.
-#+begin_src emacs-lisp
-  (use-package nerd-icons
-    :vc (:url "https://github.com/rainstormstudio/nerd-icons.el.git"))
-
-  (use-package nerd-icons-dired
-    :vc (:url "https://github.com/rainstormstudio/nerd-icons-dired.git")
-    :hook (dired-mode . nerd-icons-dired-mode))
-#+end_src
-
-This package needs to load after =marginalia-mode=, otherwise the icons
-won't show up in =fido= completion menu.
-#+begin_src emacs-lisp
-  (use-package nerd-icons-completion
-    :vc (:url "https://github.com/rainstormstudio/nerd-icons-completion.git")
-    :after marginalia
-    :hook (marginalia-mode . nerd-icons-completion-marginalia-setup)
-    :config
-    (nerd-icons-completion-mode))
-#+end_src
 ** FONTS
 Defining the various fonts Emacs will use. For now, I don't set a
 variable pitch font and let Emacs select one.
 #+begin_src elisp
-  (let ((mono-spaced-font "Aporetic Sans Mono")
-        (variable-pitch-font "Aporetic Serif"))
-    (set-face-attribute 'default nil :family mono-spaced-font :height 140)
+  (let ((mono-spaced-font "NewComputerModernMono10")
+        (variable-pitch-font "NewComputerModern10"))
+    (set-face-attribute 'default nil :family mono-spaced-font :height 230)
     (set-face-attribute 'fixed-pitch nil :family mono-spaced-font :height 1.0)
     (set-face-attribute 'variable-pitch nil :family variable-pitch-font :height 1.0))
 #+end_src
@@ -241,7 +210,7 @@ Because they are totally unnecessary and I don't use them. Even if I
 ever wanted to use my mouse, I would just use my mouse wheel instead
 of this.
 #+begin_src elisp
-  (scroll-bar-mode -1)
+  (if (bound-and-true-p scroll-bar-mode) (scroll-bar-mode -1))
 #+end_src
 *** Start in maximised mode
 #+begin_src elisp
@@ -257,7 +226,8 @@ Oh, man this single-handedly makes ECFPAW look so much better. Thanks Prot!
   (use-package spacious-padding)
 #+end_src
 
-No borders, though I like spacious-padding, it has some issues with
+No borders, though I like spacious-padding, it has some 
+issues with
 start up, so I am experimenting with my own stuff. I really like
 spacious-padding's no vertical borders thing.
 #+begin_src elisp
@@ -265,7 +235,7 @@ spacious-padding's no vertical borders thing.
     "Make windows border less."
     (let ((bg-main (face-background 'default))
   	(fg-main (face-foreground 'default))
-   	custom--inhibit-theme-enable)
+   	(custom--inhibit-theme-enable nil))
       (custom-theme-set-faces
        'user
        `(fringe ((t :background ,bg-main)))
@@ -279,7 +249,6 @@ spacious-padding's no vertical borders thing.
 
   (advice-add 'load-theme :after 'ECFPAW/make-windows-no-border)
   (add-to-list 'after-make-frame-functions 'ECFPAW/make-windows-no-border)
-
 #+end_src
 ** Pulsar
 =Pulsar= provides the sweet *pulsing* of light you see when you switch you
@@ -423,7 +392,7 @@ default because they are super distracting.
 Things that have no practical utility but are fun anyway.
 ** Zone out
 This does fun things where you stop using Emacs for a while.
-*** COMMENT set timer
+*** set timer
 #+begin_src elisp
   (require 'zone)
   (zone-when-idle 120)
@@ -647,6 +616,29 @@ Add support for org-mode.
   (push 'org-self-insert-command completion-preview-commands)
   (push 'org-delete-backward-char completion-preview-commands)
 #+end_src
+** TEMPLATES
+I use Tempel.
+#+begin_src elisp
+  (use-package tempel
+    :init
+    ;; Setup completion at point
+    (defun tempel-setup-capf ()
+      ;; Add the Tempel Capf to `completion-at-point-functions'.  `tempel-expand'
+      ;; only triggers on exact matches. We add `tempel-expand' *before* the main
+      ;; programming mode Capf, such that it will be tried first.
+      (setq-local completion-at-point-functions
+  		(cons #'tempel-complete completion-at-point-functions)) )
+
+    (add-hook 'conf-mode-hook 'tempel-setup-capf)
+    (add-hook 'prog-mode-hook 'tempel-setup-capf)
+    (add-hook 'text-mode-hook 'tempel-setup-capf)
+    
+    (global-tempel-abbrev-mode)
+
+    (add-hook 'conf-mode-hook 'abbrev-mode)
+    (add-hook 'prog-mode-hook 'abbrev-mode)
+    (add-hook 'text-mode-hook 'abbrev-mode))
+#+end_src
 ** CAPF
 I want to do spell checking using completion-at-point.
 #+begin_src elisp
@@ -658,7 +650,8 @@ is [[https://debbugs.gnu.org/cgi/bugreport.cgi?bug=75690][broken]].
 #+begin_src elisp
   (use-package cape
     :config
-    (push 'cape-dabbrev completion-at-point-functions))
+    (push 'cape-dabbrev completion-at-point-functions)
+    (push 'cape-emoji completion-at-point-functions))
 #+end_src
 * TEXT
 Some stuff which are for text editing in general.
@@ -1066,6 +1059,11 @@ Magit (Maggot , magic IDK) is a git client for Emacs.
   (use-package transient :demand t)
   (use-package magit :defer t)
 #+end_src
+** FJ
+For some reason, =fj-user= isn't a package proper customizable option,
+#+begin_src emacs-lisp
+  (setq fj-user "tusharhero")
+#+end_src
 ** Git Link
 #+begin_src elisp
   (use-package git-link
@@ -1162,7 +1160,8 @@ This color codes =()= so that you never miss them.
   DIRECTORY can be provided to specify a directory for the server's root."
     (interactive "nport: \nDdirectory: ")
     (async-shell-command
-     (format "python3 -m http.server -d %s %d" directory port)))
+     (format "guix shell python -- python3 -m http.server -d %s %d" directory port)
+     (format "python3-http.server:port-%d:directory:%s" port directory)))
 #+end_src
 ** Rainbow mode
 *Show the colors!*
@@ -1236,6 +1235,17 @@ I still use markdown files for =README= and stuff, (sorry [[*ORG-MODE]]).
 #+begin_src elisp
     (ECFPAW/add-pretty-sym-pack 'zig-mode-hook '(ECFPAW/prettify-symbols-pack/in-equalities
                                                  ECFPAW/prettify-symbols-pack/pointers))
+#+end_src
+**** Java
+#+begin_src emacs-lisp
+  (add-hook 'java-mode 'c-toggle-auto-newline)
+#+end_src
+**** Emacs Lisp
+#+begin_src emacs-lisp
+    (defvar ielm-header
+     "; -*- eval: (inferior-emacs-lisp-mode); -*-\n*** Welcome to IELM ***  Type (describe-mode) or press \
+  \\[describe-mode] for help.\n"
+    "Message to display when IELM is started.")
 #+end_src
 ** Code Folding
 #+begin_src elisp
@@ -1719,16 +1729,19 @@ Mail and more, in Emacs.
 
 I keep forgetting to send it the mailing list when replying.
 #+begin_src emacs-lisp
-  (transient-define-prefix ECFPAW/gnus-reply ()
-    "Transient menu for Gnus send."
-    ["Reply"
-     :description
-     "If you only reply to the author and this is a mailing list, it won't reach the others."
-     [("W" "wide" gnus-summary-wide-reply-with-original)]
-     [("O" "Only author of this message." gnus-summary-reply-with-original)]])
+  (use-package gnus
+    :ensure nil
+    :config
+    (transient-define-prefix ECFPAW/gnus-reply ()
+      "Transient menu for Gnus send."
+      ["Reply"
+       :description
+       "If you only reply to the author and this is a mailing list, it won't reach the others."
+       [("W" "wide" gnus-summary-wide-reply-with-original)]
+       [("O" "Only author of this message." gnus-summary-reply-with-original)]])
 
-  (bind-key "r" #'ECFPAW/gnus-reply gnus-summary-mode-map)
-  (bind-key "r" #'ECFPAW/gnus-reply gnus-article-mode-map)
-  (bind-key "R" #'ECFPAW/gnus-reply gnus-summary-mode-map)
-  (bind-key "R" #'ECFPAW/gnus-reply gnus-article-mode-map)
+    (bind-key "r" #'ECFPAW/gnus-reply gnus-summary-mode-map)
+    (bind-key "r" #'ECFPAW/gnus-reply gnus-article-mode-map)
+    (bind-key "R" #'ECFPAW/gnus-reply gnus-summary-mode-map)
+    (bind-key "R" #'ECFPAW/gnus-reply gnus-article-mode-map))
 #+end_src
