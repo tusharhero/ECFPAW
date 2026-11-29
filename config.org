@@ -25,7 +25,7 @@
 #+begin_src elisp
   ;; The GPLv3 License (GPLv3)
 
-  ;; Copyright © 2023-2025 tusharhero
+  ;; Copyright © 2023-2026 tusharhero
 
   ;; This program is free software: you can redistribute it and/or modify
   ;; it under the terms of the GNU General Public License as published by
