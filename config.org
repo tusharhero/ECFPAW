@@ -227,8 +227,7 @@ Oh, man this single-handedly makes ECFPAW look so much better. Thanks Prot!
   (use-package spacious-padding)
 #+end_src
 
-No borders, though I like spacious-padding, it has some 
-issues with
+No borders, though I like spacious-padding, it has some issues with
 start up, so I am experimenting with my own stuff. I really like
 spacious-padding's no vertical borders thing.
 #+begin_src elisp
@@ -616,29 +615,6 @@ Add support for org-mode.
 #+begin_src elisp
   (push 'org-self-insert-command completion-preview-commands)
   (push 'org-delete-backward-char completion-preview-commands)
-#+end_src
-** TEMPLATES
-I use Tempel.
-#+begin_src elisp
-  (use-package tempel
-    :init
-    ;; Setup completion at point
-    (defun tempel-setup-capf ()
-      ;; Add the Tempel Capf to `completion-at-point-functions'.  `tempel-expand'
-      ;; only triggers on exact matches. We add `tempel-expand' *before* the main
-      ;; programming mode Capf, such that it will be tried first.
-      (setq-local completion-at-point-functions
-  		(cons #'tempel-complete completion-at-point-functions)) )
-
-    (add-hook 'conf-mode-hook 'tempel-setup-capf)
-    (add-hook 'prog-mode-hook 'tempel-setup-capf)
-    (add-hook 'text-mode-hook 'tempel-setup-capf)
-    
-    (global-tempel-abbrev-mode)
-
-    (add-hook 'conf-mode-hook 'abbrev-mode)
-    (add-hook 'prog-mode-hook 'abbrev-mode)
-    (add-hook 'text-mode-hook 'abbrev-mode))
 #+end_src
 ** CAPF
 I want to do spell checking using completion-at-point.
